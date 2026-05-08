@@ -1,0 +1,97 @@
+// Template Haskell. Mirrors grammar/th.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let lit = import("literal.tsg")
+let id = import("id.tsg")
+
+// Forward decls for sibling rules.
+external _exp_name           // exp.tsg
+external _exp_parens         // exp.tsg
+external expression          // exp.tsg
+external _exp                // exp.tsg
+external _ktype              // type.tsg
+external _pat                // pat.tsg
+external declaration         // module.tsg
+
+// JS-side `quote_bracket($, quoter)` becomes a single-arg macro;
+// the `$` is implicit and field('quoter', quoter) wraps the arg.
+macro quote_bracket(q: rule_t) rule_t {
+    seq(
+        ext::_cond_quote_start,
+        "[",
+        field(quoter, q),
+        "|",
+    )
+}
+
+// ----------------------------------------------------------------------
+// splice
+// ----------------------------------------------------------------------
+
+// Even though the doc states "arbitrary expression", it's very rare for any
+// others than names and parenthesized expressions to occur, and it's very
+// expensive to allow them. Even only allowing list and quotes adds a full
+// megabyte to the parser size.
+rule _splice_exp {
+    choice(_exp_name, alias(_exp_parens, parens), literal)
+}
+
+rule _splice_dollars {
+    seq(ext::_cond_splice, choice("$", "$$"))
+}
+
+rule splice {
+    seq(_splice_dollars, field(expression, _splice_exp))
+}
+
+// Since `expression` includes `splice`, this allows for a top level dollar
+// splice as well.
+rule top_splice { expression }
+
+rule quoter { _varids }
+
+// `_cond_quote_start` (in `quote_bracket`) is a zero-width token emitted by
+// the scanner. While the quoter and the bar may not be preceded by
+// whitespace, this is not necessary to ensure here with `token.immediate`
+// since the scanner already verifies it.
+rule quasiquote {
+    seq(
+        quote_bracket(quoter),
+        optional(field(body, ext::quasiquote_body)),
+        choice(token("|]"), "⟧"),
+    )
+}
+
+rule quoted_decls {
+    util::layout_sort(ext::_cmd_layout_start_quote, field(declaration, declaration))
+}
+
+// An "expression quotation" is valid in an expression, and its body may
+// contain an expression, type, pattern or declaration layout. Which of these
+// are valid is decided by the quoter: `e`, `t`, `p` or `d`. If the quoter is
+// empty, or the special oxford bracket character is used, the body is parsed
+// as an expression.
+rule _exp_quote {
+    seq(
+        choice(
+            seq(choice("⟦", quote_bracket(optional("e"))), optional(alias(_exp, quoted_expression))),
+            seq(quote_bracket("t"), optional(alias(_ktype, quoted_type))),
+            seq(quote_bracket("p"), optional(alias(_pat, quoted_pattern))),
+            seq(quote_bracket("d"), optional(quoted_decls)),
+        ),
+        choice(token("|]"), "⟧"),
+    )
+}
+
+rule _exp_typed_quote {
+    seq(
+        ext::_cond_quote_start,
+        "[",
+        optional("e"),
+        "||",
+        optional(alias(_exp, quoted_expression)),
+        token("||]"),
+    )
+}

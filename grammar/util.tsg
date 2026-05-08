@@ -1,0 +1,124 @@
+// Shared helper macros for the Haskell grammar.
+// Mirrors grammar/util.js. Variadic JS helpers translate to single-rule-arg
+// macros; multi-arg call sites and empty cases inline at the call site.
+
+let ext = import("externals.tsg")
+
+// Forward-decls for rules defined in sibling helpers. `external` here is a
+// general "this name will exist at the grammar level" forward declaration -
+// at lower time each becomes a NamedSymbol that resolves to the actual rule
+// (in lexeme.tsg or module.tsg) once everything is materialized.
+//
+// Lexeme rules (defined in lexeme.tsg):
+external _paren_open
+external _paren_close
+external _bracket_open
+external _bracket_close
+external _unboxed_open
+external _unboxed_close
+external _unboxed_bar
+external _prefix_at
+external _where
+// Module rules (defined in module.tsg):
+external _qualifying_module
+external module
+external _layout_end
+
+// ----------------------------------------------------------------------
+// structure
+// ----------------------------------------------------------------------
+
+macro sep1(s: rule_t, r: rule_t) rule_t { seq(r, repeat(seq(s, r))) }
+macro sep2(s: rule_t, r: rule_t) rule_t { seq(r, repeat1(seq(s, r))) }
+macro sep_(s: rule_t, r: rule_t) rule_t { optional(sep1(s, r)) }
+
+// ----------------------------------------------------------------------
+// syntax
+// ----------------------------------------------------------------------
+
+macro parens(r: rule_t) rule_t { seq(_paren_open, r, _paren_close) }
+macro braces(r: rule_t) rule_t { seq("{", ext::_cmd_brace_open, r, "}", ext::_cmd_brace_close) }
+macro brackets(r: rule_t) rule_t { seq(_bracket_open, r, _bracket_close) }
+macro ticked(r: rule_t) rule_t { seq("`", r, "`") }
+macro promoted(r: rule_t) rule_t { seq("'", r) }
+macro prefix_at(r: rule_t) rule_t { prec("prefix", seq(_prefix_at, r)) }
+
+macro semi() rule_t { choice(repeat1(";"), ext::_cond_layout_semicolon) }
+macro semi_opt() rule_t { optional(semi()) }
+macro semis(r: rule_t) rule_t { sep1(semi(), r) }
+
+// ----------------------------------------------------------------------
+// layout
+// ----------------------------------------------------------------------
+
+macro layout_sort_single(start: rule_t, r: rule_t) rule_t {
+    seq(
+        choice(start, alias(ext::_cmd_layout_start_explicit, "{")),
+        r,
+        _layout_end,
+    )
+}
+
+macro layout_sort(start: rule_t, r: rule_t) rule_t {
+    seq(
+        choice(start, alias(ext::_cmd_layout_start_explicit, "{")),
+        optional(seq(
+            semi_opt(),
+            semis(r),
+            semi_opt(),
+        )),
+        _layout_end,
+    )
+}
+
+macro layout_single(r: rule_t) rule_t { layout_sort_single(ext::_cmd_layout_start, r) }
+macro layout(r: rule_t) rule_t { layout_sort(ext::_cmd_layout_start, r) }
+
+// ----------------------------------------------------------------------
+// unboxed
+// ----------------------------------------------------------------------
+
+macro unboxed(r: rule_t) rule_t { seq(_unboxed_open, r, _unboxed_close) }
+
+macro unboxed_tuple_nonempty(r: rule_t) rule_t {
+    unboxed(seq(
+        repeat(","),
+        field(element, r),
+        repeat(seq(",", optional(field(element, r)))),
+    ))
+}
+
+macro unboxed_tuple_full(r: rule_t) rule_t {
+    unboxed(sep1(",", field(element, r)))
+}
+
+macro unboxed_sum_single(r: rule_t) rule_t {
+    unboxed(seq(
+        choice(
+            seq(repeat1(_unboxed_bar), field(element, r)),
+            seq(field(element, r), _unboxed_bar),
+        ),
+        repeat(_unboxed_bar),
+    ))
+}
+
+macro unboxed_sum_full(r: rule_t) rule_t {
+    unboxed(sep2(_unboxed_bar, field(element, r)))
+}
+
+// ----------------------------------------------------------------------
+// where
+// ----------------------------------------------------------------------
+
+macro optional_where(r: rule_t) rule_t { optional(seq(_where, optional(r))) }
+
+// ----------------------------------------------------------------------
+// misc
+// ----------------------------------------------------------------------
+
+macro qualified(id: rule_t) rule_t {
+    prec("qualified-id", seq(
+        field(module, alias(_qualifying_module, module)),
+        field(id, id),
+    ))
+}

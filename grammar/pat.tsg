@@ -1,0 +1,164 @@
+// Pattern rules. Mirrors grammar/pat.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let lit = import("literal.tsg")
+let op = import("operator.tsg")
+let id = import("id.tsg")
+
+// Forward decls (sibling helpers).
+external _at_type            // type.tsg
+external _type_annotation    // type.tsg
+external explicit_type       // exp.tsg
+external _exp                // exp.tsg
+external _field_names        // data.tsg
+external _universal          // general.tsg
+
+// ----------------------------------------------------------------------
+// tuples and parens
+// ----------------------------------------------------------------------
+
+rule _pat_parens { util::parens(field(pattern, _pat_texp)) }
+
+rule _pat_tuple_elems { util::sep2(",", field(element, _pat_texp)) }
+
+rule _pat_tuple { util::parens(_pat_tuple_elems) }
+
+rule _pat_unboxed_tuple { util::unboxed_tuple_full(_pat_texp) }
+
+rule _pat_unboxed_sum { util::unboxed_sum_single(_pat_texp) }
+
+rule _pat_list {
+    util::brackets(seq(util::sep1(",", field(element, _pat_texp)), optional(",")))
+}
+
+// ----------------------------------------------------------------------
+// record
+// ----------------------------------------------------------------------
+
+rule field_pattern {
+    choice(
+        alias("..", wildcard),
+        seq(
+            field(field, _field_names),
+            optional(seq("=", field(pattern, _pat_texp))),
+        ),
+    )
+}
+
+rule _pat_record {
+    prec("record", seq(
+        field(constructor, pattern),
+        util::braces(util::sep_(",", field(field, field_pattern))),
+    ))
+}
+
+// ----------------------------------------------------------------------
+// misc
+// ----------------------------------------------------------------------
+
+// This dynamic precedence penalty is relevant for the conflict between
+// `function` and `bind`. See the JS comment in pat.js for details.
+rule _pat_name {
+    choice(
+        prec("pat-name", prec_dynamic(-1000, _var)),
+        _cons,
+    )
+}
+
+rule _pat_as {
+    prec("prefix", seq(
+        field(bind, variable),
+        _tight_at,
+        field(pattern, pattern),
+    ))
+}
+
+rule _pat_wildcard { "_" }
+
+rule _pat_strict {
+    prec("prefix", seq(_any_prefix_bang, field(pattern, pattern)))
+}
+
+rule _pat_irrefutable {
+    prec("prefix", seq(_any_prefix_tilde, field(pattern, pattern)))
+}
+
+// ----------------------------------------------------------------------
+// application
+// ----------------------------------------------------------------------
+
+rule _pat_apply_arg {
+    choice(pattern, alias(_at_type, type_binder), explicit_type)
+}
+
+rule _pat_apply {
+    prec_left("apply", seq(
+        field(function, pattern),
+        field(argument, _pat_apply_arg),
+    ))
+}
+
+// ----------------------------------------------------------------------
+// operators
+// ----------------------------------------------------------------------
+
+rule _pat_negation { seq("-", field(number, _number)) }
+
+rule _pat_infix {
+    prec_right("infix", seq(
+        field(left_operand, pattern),
+        optional(ext::_cond_no_section_op),
+        field(operator, choice(
+            constructor_operator,
+            _conids_ticked,
+            seq(ext::_cond_qualified_op, _qconsym),
+        )),
+        field(right_operand, pattern),
+    ))
+}
+
+// ----------------------------------------------------------------------
+// top level
+// ----------------------------------------------------------------------
+
+rule pattern {
+    choice(
+        alias(_pat_infix, infix),
+        alias(_pat_negation, negation),
+        alias(_pat_apply, apply),
+        _pat_name,
+        alias(_pat_as, as),
+        alias(_pat_record, record),
+        alias(_pat_wildcard, wildcard),
+        alias(_pat_parens, parens),
+        alias(_pat_tuple, tuple),
+        alias(_pat_unboxed_tuple, unboxed_tuple),
+        alias(_pat_unboxed_sum, unboxed_sum),
+        alias(_pat_list, list),
+        alias(_plist, list),
+        alias(_pat_strict, strict),
+        alias(_pat_irrefutable, irrefutable),
+        _universal,
+    )
+}
+
+rule patterns { repeat1(prec("patterns", _pat_apply_arg)) }
+
+rule _pat_signature {
+    prec_right("annotated", seq(
+        field(pattern, pattern),
+        _type_annotation,
+    ))
+}
+
+rule _pat {
+    choice(alias(_pat_signature, signature), prec_right(0, pattern))
+}
+
+rule view_pattern {
+    seq(field(expression, _exp), _arrow, field(pattern, _pat_texp))
+}
+
+rule _pat_texp { choice(view_pattern, _pat) }

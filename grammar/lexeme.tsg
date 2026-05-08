@@ -1,0 +1,69 @@
+// Token-level rules. Mirrors grammar/lexeme.js.
+// Lexeme rules are referenced by sibling helpers via util.tsg's forward
+// `external` decls (e.g. `_paren_open`); the actual definitions live here.
+
+let ext = import("externals.tsg")
+
+// Character classes (inlined at each call site since rule_t bindings can't
+// hold raw regex pieces).
+//   id_char          = /[\pL\p{Mn}\pN_']*/
+//   varid_start_char = /[_\p{Ll}\p{Lo}]/
+//   conid_start_char = /[\p{Lu}\p{Lt}]/
+
+rule variable {
+    token(seq(regexp(r"[_\p{Ll}\p{Lo}]"), regexp(r"[\pL\p{Mn}\pN_']*"), regexp(r"#*")))
+}
+
+rule implicit_variable {
+    token(seq("?", regexp(r"[_\p{Ll}\p{Lo}]"), regexp(r"[\pL\p{Mn}\pN_']*")))
+}
+
+rule name {
+    token(seq(regexp(r"[\p{Lu}\p{Lt}]"), regexp(r"[\pL\p{Mn}\pN_']*"), regexp(r"#*")))
+}
+
+rule label {
+    token(seq("#", regexp(r"[_\p{Ll}\p{Lo}]"), regexp(r"[\pL\p{Mn}\pN_']*")))
+}
+
+rule _carrow { choice("=>", "⇒") }
+rule _arrow { choice("->", "→") }
+rule _linear_arrow { choice("->.", "⊸") }
+rule _larrow { choice("<-", "←") }
+rule _colon2 { choice("::", "∷") }
+rule _promote { "'" }
+
+rule _qual_dot { seq(ext::_cond_qual_dot, ".") }
+rule _tight_dot { seq(ext::_cond_tight_dot, ".") }
+rule _any_tight_dot { choice(_qual_dot, _tight_dot) }
+rule _prefix_dot { seq(ext::_cond_prefix_dot, ".") }
+rule _any_prefix_dot { choice(_qual_dot, _prefix_dot) }
+
+rule _tight_at { seq(ext::_cond_tight_at, "@") }
+rule _prefix_at { seq(ext::_cond_prefix_at, "@") }
+
+rule _prefix_bang { seq(ext::_cond_prefix_bang, "!") }
+rule _tight_bang { seq(ext::_cond_tight_bang, "!") }
+rule _any_prefix_bang { choice(_prefix_bang, _tight_bang) }
+
+rule _prefix_tilde { seq(ext::_cond_prefix_tilde, "~") }
+rule _tight_tilde { seq(ext::_cond_tight_tilde, "~") }
+rule _any_prefix_tilde { choice(_prefix_tilde, _tight_tilde) }
+
+rule _prefix_percent { seq(ext::_cond_prefix_percent, "%") }
+
+rule _dotdot { seq(ext::_cond_dotdot, "..") }
+
+rule _paren_open { seq(alias(regexp(r"\("), "("), ext::_cmd_texp_start) }
+rule _paren_close { seq(alias(regexp(r"\)"), ")"), ext::_cmd_texp_end) }
+rule _bracket_open { seq("[", ext::_cmd_texp_start) }
+rule _bracket_close { seq("]", ext::_cmd_texp_end) }
+
+// Sadly, this does not have the effect of creating a single terminal for the bracket :'(
+rule _unboxed_open { alias(seq(_paren_open, token_immediate("#")), "(#") }
+rule _unboxed_close { seq("#)", ext::_cmd_texp_end) }
+rule _unboxed_bar { choice("|", token_immediate("|")) }
+
+rule _where { seq(optional(ext::_phantom_where), "where") }
+
+rule _bar { seq(optional(ext::_phantom_bar), "|") }

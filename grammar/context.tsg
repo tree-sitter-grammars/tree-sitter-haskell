@@ -1,0 +1,93 @@
+// Constraints / context. Mirrors grammar/context.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+
+// Forward decls for sibling rules.
+external _type_apply_arg     // type.tsg
+external type                // type.tsg
+external _type_name          // type.tsg
+external _type_wildcard      // type.tsg
+external _universal          // type.tsg
+external _forall_body        // type.tsg
+external _kind_annotation    // type.tsg
+external _type_annotation    // type.tsg
+external _tyops              // id.tsg
+
+// ----------------------------------------------------------------------
+// context
+// ----------------------------------------------------------------------
+
+rule _class_apply {
+    prec_left("apply", seq(
+        field(constructor, constraint),
+        field(argument, _type_apply_arg),
+    ))
+}
+
+rule _class_infix {
+    prec_right("infix", seq(
+        ext::_cond_infix,
+        field(left_operand, type),
+        field(operator, _tyops),
+        field(right_operand, type),
+    ))
+}
+
+rule _ctr_parens { util::parens(constraints) }
+
+rule _ctr_tuple { util::parens(util::sep2(",", constraints)) }
+
+// Implicit parameters have an annotation with `::` but bind tighter than
+// `_type_signature`, with the same precedence as foralls, contexts and
+// arrows.
+//   A => ?a :: A   | associates as |   A => (?a :: A)
+//   ?a :: A -> A   | associates as |   ?a :: (A -> A)
+rule implicit_parameter {
+    prec_left(0, seq(field(name, implicit_variable), _type_annotation))
+}
+
+rule constraint {
+    choice(
+        _type_name,
+        alias(_class_infix, infix),
+        alias(_class_apply, apply),
+        alias(_ctr_parens, parens),
+        alias(_ctr_tuple, tuple),
+        alias(_type_wildcard, wildcard),
+        _universal,
+    )
+}
+
+rule _ctr_forall {
+    prec("fun", seq(_forall_body, ".", field(constraint, constraints)))
+}
+
+rule _ctr_context {
+    prec("fun", seq(_context_inline, field(constraint, constraints)))
+}
+
+rule _ctr_signature {
+    prec("annotated", seq(field(constraint, constraints), _kind_annotation))
+}
+
+rule constraints {
+    choice(
+        constraint,
+        alias(_ctr_context, context),
+        alias(_ctr_forall, forall),
+        implicit_parameter,
+        alias(_ctr_signature, signature),
+    )
+}
+
+rule _context_inline {
+    seq(
+        ext::_cond_context,
+        field(context, constraint),
+        field(arrow, _carrow),
+    )
+}
+
+rule context { prec("qtype-single", _context_inline) }

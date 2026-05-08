@@ -1,0 +1,187 @@
+// Declarations. Mirrors grammar/decl.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let lit = import("literal.tsg")
+let op = import("operator.tsg")
+let id = import("id.tsg")
+let pat = import("pat.tsg")
+let exp = import("exp.tsg")
+let ty = import("type.tsg")
+
+// Forward decls.
+external _guards         // general.tsg
+
+// ----------------------------------------------------------------------
+// fixity
+// ----------------------------------------------------------------------
+
+rule _fun_arrow_prec { seq("-", "1") }
+
+// GHC.Types special decl
+rule _fun_arrow_fixity {
+    seq(
+        field(associativity, "infixr"),
+        field(precedence, alias(_fun_arrow_prec, integer)),
+        field(operator, alias("->", operator)),
+    )
+}
+
+rule fixity {
+    choice(
+        _fun_arrow_fixity,
+        seq(
+            field(associativity, choice("infixl", "infixr", "infix")),
+            field(precedence, optional(integer)),
+            field(operator, util::sep1(",", choice(_operator_minus, _varop, _conop))),
+        ),
+    )
+}
+
+// ----------------------------------------------------------------------
+// signature
+// ----------------------------------------------------------------------
+
+rule _con_binding_list { util::sep2(",", field(name, _con)) }
+
+rule _var_binding_list { util::sep2(",", field(name, _var)) }
+
+rule signature {
+    seq(
+        choice(
+            field(name, _var),
+            field(names, alias(_var_binding_list, binding_list)),
+        ),
+        _type_annotation,
+    )
+}
+
+// ----------------------------------------------------------------------
+// function and pattern bind
+// ----------------------------------------------------------------------
+
+rule _simple_bind_match { seq("=", field(expression, _exp)) }
+
+rule _bind_match {
+    seq(_guards, "=", ext::_cmd_texp_end, field(expression, _exp))
+}
+
+rule _bind_matches {
+    seq(
+        choice(
+            field(match, alias(_simple_bind_match, match)),
+            repeat1(field(match, alias(_bind_match, match))),
+        ),
+        optional(_where_binds),
+    )
+}
+
+rule _function_name { field(name, _var) }
+
+rule function_head_parens {
+    util::parens(choice(_function_head, _function_head_patterns))
+}
+
+rule _function_head_patterns {
+    choice(_function_name, field(parens, function_head_parens))
+}
+
+// The difference between a `function` with an `infix` head and a `bind` with
+// `pat_infix` is that the former is for _declaring_ a `varop` and the latter
+// uses a `conop` to pattern match on the rhs expression. The former may not
+// have a type annotation, while the latter may.
+//
+//   > a <> b = undefined
+//   > h : t :: [Int] = undefined
+rule _function_head_infix {
+    seq(
+        field(left_operand, pattern),
+        optional(ext::_cond_no_section_op),
+        field(operator, choice(seq(ext::_cond_minus, _operator_minus), _varop)),
+        field(right_operand, pattern),
+    )
+}
+
+rule _function_head {
+    choice(
+        seq(_function_head_patterns, field(patterns, patterns)),
+        alias(_function_head_infix, infix),
+    )
+}
+
+rule function { seq(_function_head, _bind_matches) }
+
+// The `implicit_variable` here is for:
+//   g = let ?par = Impy 5 in f
+rule bind {
+    prec("bind", seq(
+        choice(
+            field(pattern, _pat),
+            field(name, _var),
+            field(implicit, implicit_variable),
+        ),
+        _bind_matches,
+    ))
+}
+
+// This is a supertype.
+rule decl { choice(signature, function, bind) }
+
+rule _local_decl { choice(fixity, decl) }
+
+rule local_binds { util::layout(field(decl, _local_decl)) }
+
+rule _where_binds {
+    seq(_where, optional(field(binds, local_binds)))
+}
+
+// ----------------------------------------------------------------------
+// foreign
+// ----------------------------------------------------------------------
+
+rule calling_convention {
+    token(choice(
+        "ccall",
+        "stdcall",
+        "capi",
+        "prim",
+        "javascript",
+        regexp(r"[A-Z_]+"), // It's common in GHC to use a cpp #define for this
+    ))
+}
+
+rule safety {
+    token(choice("unsafe", "safe", "interruptible"))
+}
+
+rule entity { string }
+
+rule foreign_import {
+    seq(
+        "foreign",
+        "import",
+        field(calling_convention, calling_convention),
+        optional(field(safety, safety)),
+        optional(field(entity, entity)),
+        field(signature, signature),
+    )
+}
+
+rule foreign_export {
+    seq(
+        "foreign",
+        "export",
+        field(calling_convention, calling_convention),
+        optional(field(entity, entity)),
+        field(signature, signature),
+    )
+}
+
+// ----------------------------------------------------------------------
+// default
+// ----------------------------------------------------------------------
+
+rule default_types {
+    seq("default", util::parens(optional(util::sep1(",", field(type, _ktype)))))
+}

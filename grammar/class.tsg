@@ -1,0 +1,152 @@
+// Class and instance declarations. Mirrors grammar/class.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let ty = import("type.tsg")
+let ctx = import("context.tsg")
+let dec = import("decl.tsg")
+
+// Forward decls.
+external _datafam            // data.tsg
+external _inst_adt           // data.tsg
+external _inst_newtype       // data.tsg
+external deriving_strategy   // data.tsg
+external via                 // data.tsg
+
+// ----------------------------------------------------------------------
+// associated families
+// ----------------------------------------------------------------------
+
+// In associated family declarations, result type aliasing without injectivity
+// is invalid, since that syntax is taken by type instance declarations.
+rule _assoc_tyfam {
+    seq(
+        "type",
+        optional("family"),
+        _type_head,
+        optional(choice(
+            _kind_annotation,
+            seq(type_family_result, type_family_injectivity),
+        )),
+    )
+}
+
+rule _assoc_tyinst {
+    seq(
+        "type",
+        optional("instance"),
+        // JS `forall($)` inlined: optional(field('forall', $._forall))
+        optional(field(forall, _forall)),
+        ext::_cond_assoc_tyinst,
+        _type_instance_common,
+    )
+}
+
+rule _assoc_datafam {
+    seq("data", optional("family"), _datafam)
+}
+
+rule _assoc_datainst_adt {
+    seq("data", optional("instance"), _inst_adt)
+}
+
+rule _assoc_datainst_newtype {
+    seq("newtype", optional("instance"), _inst_newtype)
+}
+
+rule _assoc_datainst {
+    choice(
+        alias(_assoc_datainst_adt, data_type),
+        alias(_assoc_datainst_newtype, newtype),
+    )
+}
+
+// ----------------------------------------------------------------------
+// class
+// ----------------------------------------------------------------------
+
+rule default_signature { seq("default", field(signature, signature)) }
+
+// Classes can have both type families and instances, but only data families.
+rule class_decl {
+    choice(
+        _local_decl,
+        default_signature,
+        alias(_assoc_tyfam, type_family),
+        alias(_assoc_tyinst, type_instance),
+        alias(_assoc_datafam, data_family),
+    )
+}
+
+rule fundep {
+    seq(
+        field(matched, repeat1(variable)),
+        _arrow,
+        field(determined, repeat1(variable)),
+    )
+}
+
+rule fundeps {
+    seq(_bar, util::sep1(",", field(fundep, fundep)))
+}
+
+rule class_declarations {
+    util::layout(field(declaration, class_decl))
+}
+
+rule class {
+    seq(
+        "class",
+        // JS `context($)` inlined: optional(field('context', $.context))
+        optional(field(context, context)),
+        _type_head,
+        field(fundeps, optional(fundeps)),
+        optional(seq(_where, optional(field(declarations, class_declarations)))),
+    )
+}
+
+// ----------------------------------------------------------------------
+// instance
+// ----------------------------------------------------------------------
+
+rule instance_decl {
+    choice(
+        decl,
+        alias(_assoc_datainst, data_instance),
+        alias(_assoc_tyinst, type_instance),
+    )
+}
+
+rule instance_declarations {
+    util::layout(field(declaration, instance_decl))
+}
+
+// instances only allow single foralls and contexts
+rule _instance {
+    seq(
+        "instance",
+        optional(field(forall, _forall)),
+        optional(field(context, context)),
+        _type_instance_head,
+    )
+}
+
+rule instance {
+    seq(
+        _instance,
+        optional(seq(_where, optional(field(declarations, instance_declarations)))),
+    )
+}
+
+rule deriving_instance {
+    seq(
+        optional(ext::_phantom_deriving),
+        "deriving",
+        optional(choice(
+            field(strategy, deriving_strategy),
+            field(via, via),
+        )),
+        _instance,
+    )
+}

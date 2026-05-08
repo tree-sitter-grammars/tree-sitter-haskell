@@ -1,0 +1,185 @@
+// Module/import/export. Mirrors grammar/module.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let lit = import("literal.tsg")
+let id = import("id.tsg")
+
+// Forward decls (rules defined in sibling helpers).
+external decl                 // decl.tsg
+external type_synonym         // type.tsg
+external kind_signature       // type.tsg
+external type_family          // type.tsg
+external type_instance        // type.tsg
+external role_annotation      // type.tsg
+external data_type            // data.tsg
+external newtype              // data.tsg
+external data_family          // data.tsg
+external data_instance        // data.tsg
+external class                // class.tsg
+external instance             // class.tsg
+external default_types        // decl.tsg
+external deriving_instance    // class.tsg
+external pattern_synonym      // patsyn.tsg
+external foreign_import       // decl.tsg
+external foreign_export       // decl.tsg
+external fixity               // decl.tsg
+external top_splice           // th.tsg
+
+// ----------------------------------------------------------------------
+// module names
+// ----------------------------------------------------------------------
+
+rule _modid { alias(name, module_id) }
+
+rule _modid_prefix {
+    prec("qualifying-module", seq(_modid, _any_tight_dot))
+}
+
+rule _qualifying_module { repeat1(_modid_prefix) }
+
+rule module { seq(repeat(_modid_prefix), _modid) }
+
+// ----------------------------------------------------------------------
+// import/export
+// ----------------------------------------------------------------------
+
+rule namespace { choice("pattern", "type") }
+
+rule _child_type {
+    seq(field(namespace, "type"), field(type, _tyconids))
+}
+
+rule _child {
+    choice(alias(_child_type, associated_type), _qname)
+}
+
+rule children {
+    util::parens(util::sep_(",", field(element, choice(alias("..", all_names), _child))))
+}
+
+rule _ie_entity {
+    seq(
+        optional(field(namespace, namespace)),
+        choice(
+            field(variable, _varids),
+            field(type, _tyconids),
+            field(operator, choice(_sym_prefix, _pqsym)),
+        ),
+        optional(field(children, children)),
+    )
+}
+
+// ----------------------------------------------------------------------
+// import
+// ----------------------------------------------------------------------
+
+rule import_list {
+    util::parens(seq(
+        util::sep_(",", field(name, alias(_ie_entity, import_name))),
+        optional(","),
+    ))
+}
+
+rule r#import {
+    seq(
+        "import",
+        optional("qualified"),
+        optional(field(package, alias(string, import_package))),
+        field(module, module),
+        optional("qualified"),
+        optional(seq("as", field(alias, module))),
+        optional(seq(
+            optional("hiding"),
+            field(names, import_list),
+        )),
+    )
+}
+
+// ----------------------------------------------------------------------
+// export
+// ----------------------------------------------------------------------
+
+rule module_export { seq("module", field(module, module)) }
+
+rule exports {
+    util::parens(seq(
+        optional(util::sep1(",", choice(
+            field(export, alias(_ie_entity, export)),
+            module_export,
+        ))),
+        optional(","),
+    ))
+}
+
+// ----------------------------------------------------------------------
+// module body / sections
+// ----------------------------------------------------------------------
+
+rule header {
+    seq(
+        "module",
+        field(module, module),
+        field(exports, optional(exports)),
+        _where,
+    )
+}
+
+rule imports {
+    seq(util::semis(field(import, r#import)), util::semi())
+}
+
+// Using `semi` at the end instead of `semi_opt` increases parser size by a
+// full megabyte!! This allows imports after the first declaration to prevent
+// the tree from jittering while typing an import. See JS comment for full
+// rationale.
+rule declarations {
+    seq(
+        declaration,
+        repeat(seq(util::semi(), choice(declaration, r#import))),
+        util::semi_opt(),
+    )
+}
+
+rule _body {
+    seq(
+        choice(ext::_cmd_layout_start, alias(ext::_cmd_layout_start_explicit, "{")),
+        util::semi_opt(),
+        field(imports, optional(imports)),
+        field(declarations, optional(declarations)),
+        _layout_end,
+    )
+}
+
+rule _layout_end {
+    choice(
+        ext::_cond_layout_end,
+        alias(ext::_cond_layout_end_explicit, "}"),
+    )
+}
+
+// This is a supertype.
+rule declaration {
+    choice(
+        decl,
+        type_synonym,
+        kind_signature,
+        type_family,
+        type_instance,
+        role_annotation,
+        data_type,
+        newtype,
+        data_family,
+        data_instance,
+        class,
+        instance,
+        default_types,
+        deriving_instance,
+        pattern_synonym,
+        foreign_import,
+        foreign_export,
+        fixity,
+        top_splice,
+    )
+}

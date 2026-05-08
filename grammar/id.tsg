@@ -1,0 +1,107 @@
+// Identifier rules. Mirrors grammar/id.js.
+
+let util = import("util.tsg")
+let lex = import("lexeme.tsg")
+let op = import("operator.tsg")
+
+// ----------------------------------------------------------------------
+// var
+// ----------------------------------------------------------------------
+
+rule _qualified_variable { util::qualified(variable) }
+rule _qvarid { alias(_qualified_variable, qualified) }
+rule _varids { choice(_qvarid, variable) }
+
+rule _var { choice(variable, _pvarsym) }
+rule _qvar { choice(_qvarid, _pqvarsym) }
+rule _vars { choice(_var, _qvar) }
+
+rule _variable_ticked { util::ticked(variable) }
+
+rule _varop { choice(operator, alias(_variable_ticked, infix_id)) }
+
+rule _qvariable_ticked { util::ticked(_qvarid) }
+
+rule _varids_ticked {
+    alias(choice(_variable_ticked, _qvariable_ticked), infix_id)
+}
+
+// ----------------------------------------------------------------------
+// con
+// ----------------------------------------------------------------------
+
+rule _constructor { alias(name, constructor) }
+rule _qualified_constructor { util::qualified(_constructor) }
+rule _qconid { alias(_qualified_constructor, qualified) }
+rule _conids { choice(_qconid, _constructor) }
+
+rule _con { choice(_constructor, _pconsym) }
+rule _qcon { choice(_qconid, _pqconsym) }
+rule _cons { choice(prec("con", _con), _qcon) }
+
+rule _constructor_ticked { util::ticked(_constructor) }
+rule _conop {
+    choice(_constructor_operator_alias, alias(_constructor_ticked, infix_id))
+}
+
+rule _qconstructor_ticked { util::ticked(_qconid) }
+
+rule _conids_ticked {
+    alias(choice(_constructor_ticked, _qconstructor_ticked), infix_id)
+}
+
+// ----------------------------------------------------------------------
+// tycon
+// ----------------------------------------------------------------------
+
+rule _tyconid { name }
+rule _qualified_type { util::qualified(_tyconid) }
+rule _qtyconid { alias(_qualified_type, qualified) }
+rule _tyconids { choice(_qtyconid, _tyconid) }
+
+rule _tycon_arrow { util::parens(alias(_arrow, operator)) }
+rule _qualified_arrow { util::qualified(alias(_arrow, operator)) }
+rule _qtycon_arrow { util::parens(alias(_qualified_arrow, qualified)) }
+
+rule _tycon {
+    choice(_tyconid, _pvarsym, alias(_tycon_arrow, prefix_id), _pconsym)
+}
+rule _qtycon {
+    choice(_qtyconid, alias(_qtycon_arrow, prefix_id), _pqsym)
+}
+rule _tycons { choice(_tycon, _qtycon) }
+
+rule _promoted_tycons_alias { seq("'", _cons) }
+
+rule _promoted_tycons { alias(_promoted_tycons_alias, promoted) }
+
+rule _tycon_ticked { util::ticked(_tyconid) }
+rule _qtycon_ticked { util::ticked(_qtyconid) }
+
+rule _tyconids_ticked {
+    alias(choice(_tycon_ticked, _qtycon_ticked), infix_id)
+}
+
+rule _tyconops {
+    choice(_sym, _qsym, _operator_minus, _tyconids_ticked)
+}
+
+// Lenient parsing: `varsym` is not legal (like `'++`).
+rule _promoted_tyconops_alias { util::promoted(_tyconops) }
+
+rule _promoted_tyconops { alias(_promoted_tyconops_alias, promoted) }
+
+rule _tyops { choice(_tyconops, _promoted_tyconops) }
+
+// ----------------------------------------------------------------------
+// op
+// ----------------------------------------------------------------------
+
+rule _op_ticked { choice(_varids_ticked, _conids_ticked) }
+
+rule _ops {
+    choice(operator, _qvarsym, constructor_operator, _qconsym, _op_ticked)
+}
+
+rule _name { choice(_var, _con) }
+rule _qname { choice(_vars, _cons) }

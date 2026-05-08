@@ -1,0 +1,59 @@
+// Shared/cross-cutting rules. Mirrors grammar/general.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+let lit = import("literal.tsg")
+let pat = import("pat.tsg")
+let exp = import("exp.tsg")
+let dec = import("decl.tsg")
+let th = import("th.tsg")
+
+// ----------------------------------------------------------------------
+// guard
+// ----------------------------------------------------------------------
+
+rule generator {
+    seq(
+        field(pattern, _pat),
+        field(arrow, _larrow),
+        field(expression, _exp),
+    )
+}
+
+rule _let_binds {
+    util::layout_sort(ext::_cmd_layout_start_let, field(decl, decl))
+}
+
+rule _let {
+    seq(
+        "let",
+        optional(field(binds, alias(_let_binds, local_binds))),
+    )
+}
+
+rule r#let { _let }
+
+// This is a supertype.
+rule guard {
+    choice(
+        // Cannot be named `pattern` because of name clash.
+        alias(generator, pattern_guard),
+        r#let,
+        alias(_exp, boolean),
+    )
+}
+
+rule guards { util::sep1(",", field(guard, guard)) }
+
+rule _guards {
+    seq(_bar, ext::_cmd_texp_start, field(guards, guards))
+}
+
+// ----------------------------------------------------------------------
+// rules shared by expression, pattern, type
+// ----------------------------------------------------------------------
+
+rule _universal {
+    choice(splice, quasiquote, literal, _unit_cons, _tuple_cons)
+}

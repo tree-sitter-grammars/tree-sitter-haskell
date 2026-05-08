@@ -1,0 +1,75 @@
+// Operator rules. Mirrors grammar/operator.js.
+
+let util = import("util.tsg")
+let ext = import("externals.tsg")
+let lex = import("lexeme.tsg")
+
+// ----------------------------------------------------------------------
+// var
+// ----------------------------------------------------------------------
+
+rule _operator_qual_dot_head { seq(ext::_cond_qual_dot, ext::_varsym) }
+
+rule _operator_hash_head {
+    seq(
+        choice("#", token_immediate("#")),
+        optional(choice(token_immediate("#"), token_immediate("|"))),
+    )
+}
+
+rule operator {
+    choice(
+        seq(optional(ext::_cond_prefix_dot), ext::_varsym),
+        _operator_hash_head,
+        "*",
+    )
+}
+
+rule _operator_alias { operator }
+
+rule _operator_minus { alias("-", operator) }
+
+rule _varsym_prefix {
+    util::parens(choice(
+        operator,
+        _operator_minus,
+        alias(_operator_qual_dot_head, operator),
+    ))
+}
+
+rule _pvarsym { alias(_varsym_prefix, prefix_id) }
+
+rule _qualified_varsym { util::qualified(choice(operator, _operator_minus)) }
+rule _qvarsym { alias(_qualified_varsym, qualified) }
+
+rule _qvarsym_prefix { util::parens(_qvarsym) }
+rule _pqvarsym { alias(_qvarsym_prefix, prefix_id) }
+
+// ----------------------------------------------------------------------
+// con
+// ----------------------------------------------------------------------
+
+rule constructor_operator { ext::_consym }
+
+rule _constructor_operator_alias { constructor_operator }
+
+rule _consym_prefix { util::parens(constructor_operator) }
+rule _pconsym { alias(_consym_prefix, prefix_id) }
+
+rule _qualified_consym { util::qualified(constructor_operator) }
+rule _qconsym { alias(_qualified_consym, qualified) }
+
+rule _qconsym_prefix { util::parens(_qconsym) }
+rule _pqconsym { alias(_qconsym_prefix, prefix_id) }
+
+// ----------------------------------------------------------------------
+// op
+// ----------------------------------------------------------------------
+
+rule _sym { choice(_operator_alias, _constructor_operator_alias) }
+
+rule _sym_prefix { choice(_pvarsym, _pconsym) }
+
+rule _qsym { choice(_qvarsym, _qconsym) }
+
+rule _pqsym { choice(_pqvarsym, _pqconsym) }

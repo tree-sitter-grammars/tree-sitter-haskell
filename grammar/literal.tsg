@@ -1,0 +1,88 @@
+// Literal rules. Mirrors grammar/literal.js.
+
+let util = import("util.tsg")
+let lex = import("lexeme.tsg")
+
+// Inlined character classes (decimal/exponent/hex_exponent regexes).
+//   decimal      = /[0-9][0-9_]*/
+//   exponent     = /[eE][+-]?[0-9_]+/
+//   hex_exponent = /[pP][+-]?[0-9a-fA-F_]+/
+
+// JS-side `magic_hash(rule)` becomes a single-arg macro.
+macro magic_hash(r: rule_t) rule_t {
+    token(seq(r, optional(token_immediate(regexp(r"##?")))))
+}
+
+// ----------------------------------------------------------------------
+// literals
+// ----------------------------------------------------------------------
+
+// the `choice` here is necessary to avoid integers being parsed as floats
+rule float {
+    magic_hash(seq(
+        regexp(r"[0-9][0-9_]*"),
+        choice(
+            seq(regexp(r"\.[0-9_]+"), optional(regexp(r"[eE][+-]?[0-9_]+"))),
+            regexp(r"[eE][+-]?[0-9_]+"),
+        ),
+    ))
+}
+
+rule char {
+    magic_hash(choice(
+        regexp(r"'[^']'"),
+        regexp(r"'\\[^ ]*'"),
+    ))
+}
+
+rule string {
+    magic_hash(seq(
+        "\"",
+        repeat(choice(
+            regexp(r#"[^\\"\n]"#),
+            regexp(r"\\(\^)?."),
+            regexp(r"\\\n\s*\\"),
+        )),
+        "\"",
+    ))
+}
+
+rule _integer_literal { magic_hash(regexp(r"[0-9][0-9_]*")) }
+rule _binary_literal  { magic_hash(regexp(r"0[bB][01_]+")) }
+rule _octal_literal   { magic_hash(regexp(r"0[oO][0-7]+")) }
+
+rule _hex_literal {
+    magic_hash(seq(
+        regexp(r"0[xX][0-9a-fA-F_]+"),
+        optional(regexp(r"\.[0-9a-fA-F_]+")),
+        optional(regexp(r"[pP][+-]?[0-9a-fA-F_]+")),
+    ))
+}
+
+rule integer {
+    choice(_binary_literal, _integer_literal, _octal_literal, _hex_literal)
+}
+
+rule _stringly { choice(string, char) }
+
+rule _number { choice(integer, float) }
+
+// JS-side `parens($)` and `brackets($)` with no extra args inline as the
+// open/close pair directly.
+rule _plist { seq(_bracket_open, _bracket_close) }
+
+rule unit         { seq(_paren_open, _paren_close) }
+rule unboxed_unit { seq(_unboxed_open, _unboxed_close) }
+
+// Multi-arg call sites wrap in seq(...).
+rule prefix_tuple        { util::parens(repeat1(",")) }
+rule prefix_unboxed_tuple { util::unboxed(repeat1(",")) }
+rule prefix_unboxed_sum   { util::unboxed(repeat1(_unboxed_bar)) }
+
+rule literal { choice(_stringly, _number) }
+
+rule _unit_cons { choice(unit, unboxed_unit) }
+
+rule _tuple_cons {
+    choice(prefix_tuple, prefix_unboxed_tuple, prefix_unboxed_sum)
+}

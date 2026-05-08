@@ -1,0 +1,50 @@
+// Pattern synonyms. Mirrors grammar/patsyn.js.
+
+let util = import("util.tsg")
+let lex = import("lexeme.tsg")
+let id = import("id.tsg")
+
+// Forward decls for sibling rules (resolved at grammar-level promotion).
+external _con_binding_list   // decl.tsg
+external quantified_type     // type.tsg
+external bind                // decl.tsg
+external pattern             // pat.tsg
+external _pat                // pat.tsg
+
+// ----------------------------------------------------------------------
+// pattern synonym
+// ----------------------------------------------------------------------
+
+rule _patsyn_signature {
+    seq(
+        field(synonym, choice(_con, alias(_con_binding_list, binding_list))),
+        _colon2,
+        field(type, quantified_type),
+    )
+}
+
+rule _patsyn_cons {
+    util::layout(alias(bind, constructor_synonym))
+}
+
+// This allows a `where` after any equation for parsing resilience, even though
+// it's only valid for the arrow variant (explicitly bidirectional patterns).
+// The `where` may also be empty.
+rule _patsyn_equation {
+    seq(
+        field(synonym, pattern),
+        choice("=", _larrow),
+        field(pattern, _pat),
+        util::optional_where(field(constructors, alias(_patsyn_cons, constructor_synonyms))),
+    )
+}
+
+rule pattern_synonym {
+    seq(
+        "pattern",
+        choice(
+            alias(_patsyn_signature, signature),
+            alias(_patsyn_equation, equation),
+        ),
+    )
+}

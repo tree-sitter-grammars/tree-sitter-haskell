@@ -1,0 +1,52 @@
+// Externals provided by the custom scanner in src/scanner.c.
+// The grammar.tsg file's `externals: [...]` registers them as scanner
+// symbols; helpers that use them reference via `ext::name`.
+
+external error_sentinel
+external _cond_layout_semicolon
+external _cmd_layout_start
+external _cmd_layout_start_do
+external _cmd_layout_start_case
+external _cmd_layout_start_if
+external _cmd_layout_start_let
+external _cmd_layout_start_quote
+external _cmd_layout_start_explicit
+external _cond_layout_end
+external _cond_layout_end_explicit
+external _cmd_brace_open
+external _cmd_brace_close
+external _cmd_texp_start
+external _cmd_texp_end
+external _phantom_where
+external _phantom_in
+external _phantom_arrow
+external _phantom_bar
+external _phantom_deriving
+external comment
+external haddock
+external cpp
+external pragma
+external _cond_quote_start
+external quasiquote_body
+external _cond_splice
+external _cond_qual_dot
+external _cond_tight_dot
+external _cond_prefix_dot
+external _cond_dotdot
+external _cond_tight_at
+external _cond_prefix_at
+external _cond_tight_bang
+external _cond_prefix_bang
+external _cond_tight_tilde
+external _cond_prefix_tilde
+external _cond_prefix_percent
+external _cond_qualified_op
+external _cond_left_section_op
+external _cond_no_section_op
+external _cond_minus
+external _cond_context
+external _cond_infix
+external _cond_data_infix
+external _cond_assoc_tyinst
+external _varsym
+external _consym
