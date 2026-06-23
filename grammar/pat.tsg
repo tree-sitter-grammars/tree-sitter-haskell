@@ -1,7 +1,9 @@
 // Pattern rules. Mirrors grammar/pat.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cond_no_section_op
+expect _cond_qualified_op
 let lex = import("lexeme.tsg")
 let lit = import("literal.tsg")
 let op = import("operator.tsg")
@@ -109,11 +111,11 @@ rule _pat_negation { seq("-", field(number, _number)) }
 rule _pat_infix {
     prec_right("infix", seq(
         field(left_operand, pattern),
-        optional(ext::_cond_no_section_op),
+        optional(_cond_no_section_op),
         field(operator, choice(
             constructor_operator,
             _conids_ticked,
-            seq(ext::_cond_qualified_op, _qconsym),
+            seq(_cond_qualified_op, _qconsym),
         )),
         field(right_operand, pattern),
     ))

@@ -1,7 +1,9 @@
 // Data declarations. Mirrors grammar/data.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cond_data_infix
+expect _phantom_deriving
 let lex = import("lexeme.tsg")
 let lit = import("literal.tsg")
 let id = import("id.tsg")
@@ -50,7 +52,7 @@ rule deriving_strategy {
 
 rule deriving {
     seq(
-        optional(ext::_phantom_deriving),
+        optional(_phantom_deriving),
         "deriving",
         optional(field(strategy, deriving_strategy)),
         field(classes, constraint),
@@ -116,7 +118,7 @@ rule _datacon_prefix {
 
 rule _datacon_infix {
     prec("infix", seq(
-        ext::_cond_data_infix,
+        _cond_data_infix,
         field(left_operand, _field_type),
         field(operator, _conop),
         field(right_operand, _field_type),

@@ -1,14 +1,18 @@
 // Operator rules. Mirrors grammar/operator.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cond_prefix_dot
+expect _cond_qual_dot
+expect _consym
+expect _varsym
 let lex = import("lexeme.tsg")
 
 // ----------------------------------------------------------------------
 // var
 // ----------------------------------------------------------------------
 
-rule _operator_qual_dot_head { seq(ext::_cond_qual_dot, ext::_varsym) }
+rule _operator_qual_dot_head { seq(_cond_qual_dot, _varsym) }
 
 rule _operator_hash_head {
     seq(
@@ -19,7 +23,7 @@ rule _operator_hash_head {
 
 rule operator {
     choice(
-        seq(optional(ext::_cond_prefix_dot), ext::_varsym),
+        seq(optional(_cond_prefix_dot), _varsym),
         _operator_hash_head,
         "*",
     )
@@ -49,7 +53,7 @@ rule _pqvarsym { alias(_qvarsym_prefix, prefix_id) }
 // con
 // ----------------------------------------------------------------------
 
-rule constructor_operator { ext::_consym }
+rule constructor_operator { _consym }
 
 rule _constructor_operator_alias { constructor_operator }
 

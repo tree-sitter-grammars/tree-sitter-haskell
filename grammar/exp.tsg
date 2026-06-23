@@ -1,7 +1,18 @@
 // Expression rules. Mirrors grammar/exp.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cmd_layout_start_case
+expect _cmd_layout_start_do
+expect _cmd_layout_start_if
+expect _cmd_texp_end
+expect _cond_layout_end
+expect _cond_left_section_op
+expect _cond_minus
+expect _cond_no_section_op
+expect _cond_qualified_op
+expect _phantom_arrow
+expect _phantom_in
 let lex = import("lexeme.tsg")
 let lit = import("literal.tsg")
 let op = import("operator.tsg")
@@ -136,7 +147,7 @@ rule _exp_lambda {
 }
 
 rule _exp_let_in {
-    seq(_let, optional(ext::_phantom_in), "in", field(expression, _exp))
+    seq(_let, optional(_phantom_in), "in", field(expression, _exp))
 }
 
 rule _exp_conditional {
@@ -176,7 +187,7 @@ rule statement {
 }
 
 rule _statements {
-    util::layout_sort(ext::_cmd_layout_start_do, field(statement, statement))
+    util::layout_sort(_cmd_layout_start_do, field(statement, statement))
 }
 
 rule rec { seq("rec", _statements) }
@@ -196,9 +207,9 @@ rule _exp_do { seq(_do, _statements) }
 rule match {
     seq(
         _guards,
-        optional(ext::_phantom_arrow),
+        optional(_phantom_arrow),
         _arrow,
-        ext::_cmd_texp_end,
+        _cmd_texp_end,
         field(expression, _exp),
     )
 }
@@ -218,11 +229,11 @@ rule _nalt {
 }
 
 rule alternatives {
-    util::layout_sort(ext::_cmd_layout_start_case, field(alternative, alternative))
+    util::layout_sort(_cmd_layout_start_case, field(alternative, alternative))
 }
 
 rule _nalts {
-    util::layout_sort(ext::_cmd_layout_start_case, field(alternative, alias(_nalt, alternative)))
+    util::layout_sort(_cmd_layout_start_case, field(alternative, alias(_nalt, alternative)))
 }
 
 rule _exp_case {
@@ -241,9 +252,9 @@ rule _exp_lambda_cases {
 rule _exp_multi_way_if {
     seq(
         "if",
-        ext::_cmd_layout_start_if,
+        _cmd_layout_start_if,
         repeat(field(match, match)),
-        ext::_cond_layout_end,
+        _cond_layout_end,
     )
 }
 
@@ -315,7 +326,7 @@ rule _exp_op {
 rule _exp_section_left {
     util::parens(seq(
         field(left_operand, expression),
-        ext::_cond_left_section_op,
+        _cond_left_section_op,
         field(operator, choice(_exp_op, _operator_minus, _qsym)),
     ))
 }
@@ -338,11 +349,11 @@ rule _exp_negation {
 rule _exp_infix {
     prec_right("infix", seq(
         field(left_operand, expression),
-        optional(ext::_cond_no_section_op),
+        optional(_cond_no_section_op),
         field(operator, choice(
-            seq(ext::_cond_minus, _operator_minus),
+            seq(_cond_minus, _operator_minus),
             _exp_op,
-            seq(ext::_cond_qualified_op, _qsym),
+            seq(_cond_qualified_op, _qsym),
         )),
         field(right_operand, expression),
     ))

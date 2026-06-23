@@ -2,7 +2,22 @@
 // Lexeme rules are referenced by sibling helpers via util.tsg's forward
 // `external` decls (e.g. `_paren_open`); the actual definitions live here.
 
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cmd_texp_end
+expect _cmd_texp_start
+expect _cond_dotdot
+expect _cond_prefix_at
+expect _cond_prefix_bang
+expect _cond_prefix_dot
+expect _cond_prefix_percent
+expect _cond_prefix_tilde
+expect _cond_qual_dot
+expect _cond_tight_at
+expect _cond_tight_bang
+expect _cond_tight_dot
+expect _cond_tight_tilde
+expect _phantom_bar
+expect _phantom_where
 
 // Character classes (inlined at each call site since rule_t bindings can't
 // hold raw regex pieces).
@@ -33,37 +48,37 @@ rule _larrow { choice("<-", "←") }
 rule _colon2 { choice("::", "∷") }
 rule _promote { "'" }
 
-rule _qual_dot { seq(ext::_cond_qual_dot, ".") }
-rule _tight_dot { seq(ext::_cond_tight_dot, ".") }
+rule _qual_dot { seq(_cond_qual_dot, ".") }
+rule _tight_dot { seq(_cond_tight_dot, ".") }
 rule _any_tight_dot { choice(_qual_dot, _tight_dot) }
-rule _prefix_dot { seq(ext::_cond_prefix_dot, ".") }
+rule _prefix_dot { seq(_cond_prefix_dot, ".") }
 rule _any_prefix_dot { choice(_qual_dot, _prefix_dot) }
 
-rule _tight_at { seq(ext::_cond_tight_at, "@") }
-rule _prefix_at { seq(ext::_cond_prefix_at, "@") }
+rule _tight_at { seq(_cond_tight_at, "@") }
+rule _prefix_at { seq(_cond_prefix_at, "@") }
 
-rule _prefix_bang { seq(ext::_cond_prefix_bang, "!") }
-rule _tight_bang { seq(ext::_cond_tight_bang, "!") }
+rule _prefix_bang { seq(_cond_prefix_bang, "!") }
+rule _tight_bang { seq(_cond_tight_bang, "!") }
 rule _any_prefix_bang { choice(_prefix_bang, _tight_bang) }
 
-rule _prefix_tilde { seq(ext::_cond_prefix_tilde, "~") }
-rule _tight_tilde { seq(ext::_cond_tight_tilde, "~") }
+rule _prefix_tilde { seq(_cond_prefix_tilde, "~") }
+rule _tight_tilde { seq(_cond_tight_tilde, "~") }
 rule _any_prefix_tilde { choice(_prefix_tilde, _tight_tilde) }
 
-rule _prefix_percent { seq(ext::_cond_prefix_percent, "%") }
+rule _prefix_percent { seq(_cond_prefix_percent, "%") }
 
-rule _dotdot { seq(ext::_cond_dotdot, "..") }
+rule _dotdot { seq(_cond_dotdot, "..") }
 
-rule _paren_open { seq(alias(regexp(r"\("), "("), ext::_cmd_texp_start) }
-rule _paren_close { seq(alias(regexp(r"\)"), ")"), ext::_cmd_texp_end) }
-rule _bracket_open { seq("[", ext::_cmd_texp_start) }
-rule _bracket_close { seq("]", ext::_cmd_texp_end) }
+rule _paren_open { seq(alias(regexp(r"\("), "("), _cmd_texp_start) }
+rule _paren_close { seq(alias(regexp(r"\)"), ")"), _cmd_texp_end) }
+rule _bracket_open { seq("[", _cmd_texp_start) }
+rule _bracket_close { seq("]", _cmd_texp_end) }
 
 // Sadly, this does not have the effect of creating a single terminal for the bracket :'(
 rule _unboxed_open { alias(seq(_paren_open, token_immediate("#")), "(#") }
-rule _unboxed_close { seq("#)", ext::_cmd_texp_end) }
+rule _unboxed_close { seq("#)", _cmd_texp_end) }
 rule _unboxed_bar { choice("|", token_immediate("|")) }
 
-rule _where { seq(optional(ext::_phantom_where), "where") }
+rule _where { seq(optional(_phantom_where), "where") }
 
-rule _bar { seq(optional(ext::_phantom_bar), "|") }
+rule _bar { seq(optional(_phantom_bar), "|") }

@@ -2,7 +2,12 @@
 // Mirrors grammar/util.js. Variadic JS helpers translate to single-rule-arg
 // macros; multi-arg call sites and empty cases inline at the call site.
 
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cmd_brace_close
+expect _cmd_brace_open
+expect _cmd_layout_start
+expect _cmd_layout_start_explicit
+expect _cond_layout_semicolon
 
 // Forward-decls for rules defined in sibling helpers. `external` here is a
 // general "this name will exist at the grammar level" forward declaration -
@@ -37,13 +42,13 @@ macro sep_(s: rule_t, r: rule_t) rule_t { optional(sep1(s, r)) }
 // ----------------------------------------------------------------------
 
 macro parens(r: rule_t) rule_t { seq(_paren_open, r, _paren_close) }
-macro braces(r: rule_t) rule_t { seq("{", ext::_cmd_brace_open, r, "}", ext::_cmd_brace_close) }
+macro braces(r: rule_t) rule_t { seq("{", _cmd_brace_open, r, "}", _cmd_brace_close) }
 macro brackets(r: rule_t) rule_t { seq(_bracket_open, r, _bracket_close) }
 macro ticked(r: rule_t) rule_t { seq("`", r, "`") }
 macro promoted(r: rule_t) rule_t { seq("'", r) }
 macro prefix_at(r: rule_t) rule_t { prec("prefix", seq(_prefix_at, r)) }
 
-macro semi() rule_t { choice(repeat1(";"), ext::_cond_layout_semicolon) }
+macro semi() rule_t { choice(repeat1(";"), _cond_layout_semicolon) }
 macro semi_opt() rule_t { optional(semi()) }
 macro semis(r: rule_t) rule_t { sep1(semi(), r) }
 
@@ -53,7 +58,7 @@ macro semis(r: rule_t) rule_t { sep1(semi(), r) }
 
 macro layout_sort_single(start: rule_t, r: rule_t) rule_t {
     seq(
-        choice(start, alias(ext::_cmd_layout_start_explicit, "{")),
+        choice(start, alias(_cmd_layout_start_explicit, "{")),
         r,
         _layout_end,
     )
@@ -61,7 +66,7 @@ macro layout_sort_single(start: rule_t, r: rule_t) rule_t {
 
 macro layout_sort(start: rule_t, r: rule_t) rule_t {
     seq(
-        choice(start, alias(ext::_cmd_layout_start_explicit, "{")),
+        choice(start, alias(_cmd_layout_start_explicit, "{")),
         optional(seq(
             semi_opt(),
             semis(r),
@@ -71,8 +76,8 @@ macro layout_sort(start: rule_t, r: rule_t) rule_t {
     )
 }
 
-macro layout_single(r: rule_t) rule_t { layout_sort_single(ext::_cmd_layout_start, r) }
-macro layout(r: rule_t) rule_t { layout_sort(ext::_cmd_layout_start, r) }
+macro layout_single(r: rule_t) rule_t { layout_sort_single(_cmd_layout_start, r) }
+macro layout(r: rule_t) rule_t { layout_sort(_cmd_layout_start, r) }
 
 // ----------------------------------------------------------------------
 // unboxed

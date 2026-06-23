@@ -1,7 +1,9 @@
 // Constraints / context. Mirrors grammar/context.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cond_context
+expect _cond_infix
 let lex = import("lexeme.tsg")
 
 // Forward decls for sibling rules.
@@ -28,7 +30,7 @@ rule _class_apply {
 
 rule _class_infix {
     prec_right("infix", seq(
-        ext::_cond_infix,
+        _cond_infix,
         field(left_operand, type),
         field(operator, _tyops),
         field(right_operand, type),
@@ -84,7 +86,7 @@ rule constraints {
 
 rule _context_inline {
     seq(
-        ext::_cond_context,
+        _cond_context,
         field(context, constraint),
         field(arrow, _carrow),
     )

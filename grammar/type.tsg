@@ -1,7 +1,9 @@
 // Type rules. Mirrors grammar/type.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cond_infix
+expect _phantom_arrow
 let lex = import("lexeme.tsg")
 let lit = import("literal.tsg")
 let id = import("id.tsg")
@@ -181,7 +183,7 @@ rule _qtype_forall_required {
 // ----------------------------------------------------------------------
 
 rule _fun_arrow {
-    seq(optional(ext::_phantom_arrow), field(arrow, _arrow))
+    seq(optional(_phantom_arrow), field(arrow, _arrow))
 }
 
 rule modifier { prec("prefix", seq(_prefix_percent, type)) }
@@ -189,7 +191,7 @@ rule modifier { prec("prefix", seq(_prefix_percent, type)) }
 rule _linear_fun_arrow {
     choice(
         seq(field(multiplicity, modifier), _fun_arrow),
-        seq(optional(ext::_phantom_arrow), field(arrow, _linear_arrow)),
+        seq(optional(_phantom_arrow), field(arrow, _linear_arrow)),
     )
 }
 
@@ -322,7 +324,7 @@ rule type_patterns { repeat1(prec("patterns", _type_apply_arg)) }
 rule _type_instance_head {
     choice(
         seq(_type_instance_head_params, optional(field(patterns, type_patterns))),
-        seq(ext::_cond_infix, alias(_type_infix, infix)),
+        seq(_cond_infix, alias(_type_infix, infix)),
     )
 }
 

@@ -1,7 +1,10 @@
 // Declarations. Mirrors grammar/decl.js.
 
 let util = import("util.tsg")
-let ext = import("externals.tsg")
+// Scanner externals (registered in the root grammar block).
+expect _cmd_texp_end
+expect _cond_minus
+expect _cond_no_section_op
 let lex = import("lexeme.tsg")
 let lit = import("literal.tsg")
 let op = import("operator.tsg")
@@ -64,7 +67,7 @@ rule signature {
 rule _simple_bind_match { seq("=", field(expression, _exp)) }
 
 rule _bind_match {
-    seq(_guards, "=", ext::_cmd_texp_end, field(expression, _exp))
+    seq(_guards, "=", _cmd_texp_end, field(expression, _exp))
 }
 
 rule _bind_matches {
@@ -97,8 +100,8 @@ rule _function_head_patterns {
 rule _function_head_infix {
     seq(
         field(left_operand, pattern),
-        optional(ext::_cond_no_section_op),
-        field(operator, choice(seq(ext::_cond_minus, _operator_minus), _varop)),
+        optional(_cond_no_section_op),
+        field(operator, choice(seq(_cond_minus, _operator_minus), _varop)),
         field(right_operand, pattern),
     )
 }
