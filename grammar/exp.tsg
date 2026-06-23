@@ -9,23 +9,23 @@ let id = import("id.tsg")
 let th = import("th.tsg")
 
 // Forward decls (sibling helpers).
-external _at_type            // type.tsg
-external _type_annotation    // type.tsg
-external type                // type.tsg
-external patterns            // pat.tsg
-external _pat                // pat.tsg
-external r#let               // decl.tsg
-external _let                // decl.tsg
-external _where_binds        // decl.tsg
-external generator           // decl.tsg
-external _field_spec         // decl.tsg
-external field_name          // decl.tsg
-external _guards             // decl.tsg
+expect _at_type            // type.tsg
+expect _type_annotation    // type.tsg
+expect type                // type.tsg
+expect patterns            // pat.tsg
+expect _pat                // pat.tsg
+expect r#let               // decl.tsg
+expect _let                // decl.tsg
+expect _where_binds        // decl.tsg
+expect generator           // decl.tsg
+expect _field_spec         // decl.tsg
+expect field_name          // decl.tsg
+expect _guards             // decl.tsg
 
 // `_universal` is defined here (used by many helpers, exposed via ext only
 // transitively). Universal expressions live alongside _exp definitions in
 // the original.
-external _universal
+expect _universal
 
 // ----------------------------------------------------------------------
 // names

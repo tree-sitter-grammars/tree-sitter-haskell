@@ -5,15 +5,15 @@ let ext = import("externals.tsg")
 let lex = import("lexeme.tsg")
 
 // Forward decls for sibling rules.
-external _type_apply_arg     // type.tsg
-external type                // type.tsg
-external _type_name          // type.tsg
-external _type_wildcard      // type.tsg
-external _universal          // type.tsg
-external _forall_body        // type.tsg
-external _kind_annotation    // type.tsg
-external _type_annotation    // type.tsg
-external _tyops              // id.tsg
+expect _type_apply_arg     // type.tsg
+expect type                // type.tsg
+expect _type_name          // type.tsg
+expect _type_wildcard      // type.tsg
+expect _universal          // type.tsg
+expect _forall_body        // type.tsg
+expect _kind_annotation    // type.tsg
+expect _type_annotation    // type.tsg
+expect _tyops              // id.tsg
 
 // ----------------------------------------------------------------------
 // context

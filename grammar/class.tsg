@@ -8,11 +8,11 @@ let ctx = import("context.tsg")
 let dec = import("decl.tsg")
 
 // Forward decls.
-external _datafam            // data.tsg
-external _inst_adt           // data.tsg
-external _inst_newtype       // data.tsg
-external deriving_strategy   // data.tsg
-external via                 // data.tsg
+expect _datafam            // data.tsg
+expect _inst_adt           // data.tsg
+expect _inst_newtype       // data.tsg
+expect deriving_strategy   // data.tsg
+expect via                 // data.tsg
 
 // ----------------------------------------------------------------------
 // associated families

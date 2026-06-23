@@ -10,19 +10,19 @@ let ext = import("externals.tsg")
 // (in lexeme.tsg or module.tsg) once everything is materialized.
 //
 // Lexeme rules (defined in lexeme.tsg):
-external _paren_open
-external _paren_close
-external _bracket_open
-external _bracket_close
-external _unboxed_open
-external _unboxed_close
-external _unboxed_bar
-external _prefix_at
-external _where
+expect _paren_open
+expect _paren_close
+expect _bracket_open
+expect _bracket_close
+expect _unboxed_open
+expect _unboxed_close
+expect _unboxed_bar
+expect _prefix_at
+expect _where
 // Module rules (defined in module.tsg):
-external _qualifying_module
-external module
-external _layout_end
+expect _qualifying_module
+expect module
+expect _layout_end
 
 // ----------------------------------------------------------------------
 // structure

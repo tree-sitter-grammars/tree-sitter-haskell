@@ -11,7 +11,7 @@ let exp = import("exp.tsg")
 let ty = import("type.tsg")
 
 // Forward decls.
-external _guards         // general.tsg
+expect _guards         // general.tsg
 
 // ----------------------------------------------------------------------
 // fixity

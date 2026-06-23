@@ -8,12 +8,12 @@ let op = import("operator.tsg")
 let id = import("id.tsg")
 
 // Forward decls (sibling helpers).
-external _at_type            // type.tsg
-external _type_annotation    // type.tsg
-external explicit_type       // exp.tsg
-external _exp                // exp.tsg
-external _field_names        // data.tsg
-external _universal          // general.tsg
+expect _at_type            // type.tsg
+expect _type_annotation    // type.tsg
+expect explicit_type       // exp.tsg
+expect _exp                // exp.tsg
+expect _field_names        // data.tsg
+expect _universal          // general.tsg
 
 // ----------------------------------------------------------------------
 // tuples and parens

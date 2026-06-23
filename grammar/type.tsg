@@ -7,9 +7,9 @@ let lit = import("literal.tsg")
 let id = import("id.tsg")
 
 // Forward decls (sibling helpers).
-external _context_inline    // context.tsg
-external implicit_parameter // context.tsg
-external _universal         // exp.tsg
+expect _context_inline    // context.tsg
+expect implicit_parameter // context.tsg
+expect _universal         // exp.tsg
 
 // ----------------------------------------------------------------------
 // type parameters

@@ -5,11 +5,11 @@ let lex = import("lexeme.tsg")
 let id = import("id.tsg")
 
 // Forward decls for sibling rules (resolved at grammar-level promotion).
-external _con_binding_list   // decl.tsg
-external quantified_type     // type.tsg
-external bind                // decl.tsg
-external pattern             // pat.tsg
-external _pat                // pat.tsg
+expect _con_binding_list   // decl.tsg
+expect quantified_type     // type.tsg
+expect bind                // decl.tsg
+expect pattern             // pat.tsg
+expect _pat                // pat.tsg
 
 // ----------------------------------------------------------------------
 // pattern synonym

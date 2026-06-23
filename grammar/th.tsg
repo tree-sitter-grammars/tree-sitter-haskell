@@ -7,13 +7,13 @@ let lit = import("literal.tsg")
 let id = import("id.tsg")
 
 // Forward decls for sibling rules.
-external _exp_name           // exp.tsg
-external _exp_parens         // exp.tsg
-external expression          // exp.tsg
-external _exp                // exp.tsg
-external _ktype              // type.tsg
-external _pat                // pat.tsg
-external declaration         // module.tsg
+expect _exp_name           // exp.tsg
+expect _exp_parens         // exp.tsg
+expect expression          // exp.tsg
+expect _exp                // exp.tsg
+expect _ktype              // type.tsg
+expect _pat                // pat.tsg
+expect declaration         // module.tsg
 
 // JS-side `quote_bracket($, quoter)` becomes a single-arg macro;
 // the `$` is implicit and field('quoter', quoter) wraps the arg.

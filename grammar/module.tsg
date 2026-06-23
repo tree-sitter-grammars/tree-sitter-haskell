@@ -7,25 +7,25 @@ let lit = import("literal.tsg")
 let id = import("id.tsg")
 
 // Forward decls (rules defined in sibling helpers).
-external decl                 // decl.tsg
-external type_synonym         // type.tsg
-external kind_signature       // type.tsg
-external type_family          // type.tsg
-external type_instance        // type.tsg
-external role_annotation      // type.tsg
-external data_type            // data.tsg
-external newtype              // data.tsg
-external data_family          // data.tsg
-external data_instance        // data.tsg
-external class                // class.tsg
-external instance             // class.tsg
-external default_types        // decl.tsg
-external deriving_instance    // class.tsg
-external pattern_synonym      // patsyn.tsg
-external foreign_import       // decl.tsg
-external foreign_export       // decl.tsg
-external fixity               // decl.tsg
-external top_splice           // th.tsg
+expect decl                 // decl.tsg
+expect type_synonym         // type.tsg
+expect kind_signature       // type.tsg
+expect type_family          // type.tsg
+expect type_instance        // type.tsg
+expect role_annotation      // type.tsg
+expect data_type            // data.tsg
+expect newtype              // data.tsg
+expect data_family          // data.tsg
+expect data_instance        // data.tsg
+expect class                // class.tsg
+expect instance             // class.tsg
+expect default_types        // decl.tsg
+expect deriving_instance    // class.tsg
+expect pattern_synonym      // patsyn.tsg
+expect foreign_import       // decl.tsg
+expect foreign_export       // decl.tsg
+expect fixity               // decl.tsg
+expect top_splice           // th.tsg
 
 // ----------------------------------------------------------------------
 // module names
