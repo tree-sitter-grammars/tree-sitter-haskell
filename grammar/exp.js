@@ -1,4 +1,4 @@
-const {
+import {
   sep1,
   sep,
   parens,
@@ -9,9 +9,9 @@ const {
   unboxed_tuple_nonempty,
   unboxed_sum_single,
   qualified,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // names

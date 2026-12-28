@@ -1,11 +1,11 @@
-const {
+import {
   parens,
   ticked,
   promoted,
   qualified,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
   // ------------------------------------------------------------------------
   // var
   // ------------------------------------------------------------------------

@@ -1,9 +1,9 @@
-const {
+import {
   sep1,
   layout_sort,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // guard

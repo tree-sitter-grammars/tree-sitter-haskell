@@ -1,4 +1,4 @@
-const {
+import {
   parens,
   braces,
   brackets,
@@ -11,9 +11,9 @@ const {
   layout,
   layout_single,
   optional_where,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // type parameters

@@ -1,6 +1,6 @@
-const {
+import {
   layout_sort,
-} = require('./util.js')
+} from './util.js';
 
 const quote_bracket = ($, quoter) => seq(
   $._cond_quote_start,
@@ -9,7 +9,7 @@ const quote_bracket = ($, quoter) => seq(
     '|',
 )
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // splice

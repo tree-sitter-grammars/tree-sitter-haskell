@@ -1,4 +1,4 @@
-module.exports = {
+export default {
 
   /**
    * These rules are handled manually by the custom lexer in `src/scanner.c`.

@@ -1,4 +1,4 @@
-const {
+import {
   sep1,
   sep,
   braces,
@@ -7,9 +7,9 @@ const {
   qualified,
   context,
   forall,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // fields

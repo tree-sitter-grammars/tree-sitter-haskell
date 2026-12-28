@@ -1,25 +1,24 @@
-const
-  class_ = require('./grammar/class.js'),
-  conflicts = require('./grammar/conflicts.js'),
-  context = require('./grammar/context.js'),
-  data = require('./grammar/data.js'),
-  decl = require('./grammar/decl.js'),
-  exp = require('./grammar/exp.js'),
-  externals = require('./grammar/externals.js'),
-  general = require('./grammar/general.js'),
-  id = require('./grammar/id.js'),
-  inline = require('./grammar/inline.js'),
-  lexeme = require('./grammar/lexeme.js'),
-  literal = require('./grammar/literal.js'),
-  module_ = require('./grammar/module.js'),
-  operator = require('./grammar/operator.js'),
-  pat = require('./grammar/pat.js'),
-  patsyn = require('./grammar/patsyn.js'),
-  precedences = require('./grammar/precedences.js'),
-  th = require('./grammar/th.js'),
-  type = require('./grammar/type.js')
+import class_ from './grammar/class.js';
+import conflicts from './grammar/conflicts.js';
+import context from './grammar/context.js';
+import data from './grammar/data.js';
+import decl from './grammar/decl.js';
+import exp from './grammar/exp.js';
+import externals from './grammar/externals.js';
+import general from './grammar/general.js';
+import id from './grammar/id.js';
+import inline from './grammar/inline.js';
+import lexeme from './grammar/lexeme.js';
+import literal from './grammar/literal.js';
+import module_ from './grammar/module.js';
+import operator from './grammar/operator.js';
+import pat from './grammar/pat.js';
+import patsyn from './grammar/patsyn.js';
+import precedences from './grammar/precedences.js';
+import th from './grammar/th.js';
+import type from './grammar/type.js';
 
-module.exports = grammar({
+export default grammar({
   name: 'haskell',
 
   rules: {

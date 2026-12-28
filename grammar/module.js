@@ -1,13 +1,13 @@
-const {
+import {
   sep1,
   sep,
   parens,
   semi,
   semi_opt,
   semis,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // module names

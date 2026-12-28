@@ -133,7 +133,7 @@ const context = $ => optional(field('context', $.context))
 
 const forall = $ => optional(field('forall', $._forall))
 
-module.exports = {
+export {
   sep1,
   sep2,
   sep,
@@ -159,4 +159,4 @@ module.exports = {
   qualified,
   context,
   forall,
-}
+};

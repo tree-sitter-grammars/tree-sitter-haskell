@@ -1,9 +1,9 @@
-const {
+import {
   parens,
   sep2,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // context

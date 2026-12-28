@@ -1,11 +1,11 @@
-const {
+import {
   sep1,
   layout,
   context,
   forall,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // associated families
