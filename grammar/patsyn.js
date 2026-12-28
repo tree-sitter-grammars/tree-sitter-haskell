@@ -1,9 +1,9 @@
-const {
+import {
   layout,
   optional_where,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
   // ------------------------------------------------------------------------
   // pattern synonym
   // ------------------------------------------------------------------------

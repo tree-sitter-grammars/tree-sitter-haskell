@@ -4,7 +4,7 @@ const varid_start_char = /[_\p{Ll}\p{Lo}]/
 
 const conid_start_char = /[\p{Lu}\p{Lt}]/
 
-module.exports = {
+export default {
 
   variable: _ => token(seq(varid_start_char, id_char, /#*/)),
 

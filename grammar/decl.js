@@ -1,11 +1,11 @@
-const {
+import {
   sep1,
   sep2,
   parens,
   layout,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // fixity

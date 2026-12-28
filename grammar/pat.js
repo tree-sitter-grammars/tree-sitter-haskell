@@ -1,4 +1,4 @@
-const {
+import {
   sep1,
   sep2,
   sep,
@@ -7,9 +7,9 @@ const {
   brackets,
   unboxed_tuple_full,
   unboxed_sum_single,
-} = require('./util.js')
+} from './util.js';
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // tuples and parens

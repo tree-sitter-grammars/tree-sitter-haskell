@@ -1,15 +1,15 @@
-const {
+import {
   parens,
   brackets,
   unboxed,
-} = require('./util.js')
+} from './util.js';
 
 const decimal = /[0-9][0-9_]*/
 const exponent = /[eE][+-]?[0-9_]+/
 const hex_exponent = /[pP][+-]?[0-9a-fA-F_]+/
 const magic_hash = rule => token(seq(rule, optional(token.immediate(/##?/))))
 
-module.exports = {
+export default {
 
   // ------------------------------------------------------------------------
   // literals
