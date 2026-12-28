@@ -39,7 +39,7 @@ export default {
       repeat(choice(
         /[^\\"\n]/,
         /\\(\^)?./,
-        /\\\n\s*\\/,
+        /\\\r?\n\s*\\/,
       )),
       '"',
     ),
