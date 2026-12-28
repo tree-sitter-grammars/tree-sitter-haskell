@@ -14,70 +14,142 @@ concurrency:
 jobs:
   test:
     name: Test parser
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{matrix.os}}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Set up repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up tree-sitter
-        uses: tree-sitter/setup-action@v2
-        with:
-          install-lib: false
-
-      - name: Set up examples
-        run: |-
-          git clone https://github.com/joshvera/effects examples/effects --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/PostgRest/postgrest examples/postgrest --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/GaloisInc/ivory examples/ivory --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/polysemy-research/polysemy examples/polysemy --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/github/semantic examples/semantic --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/haskell/haskell-language-server examples/haskell-language-server --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/AndrasKovacs/flatparse examples/flatparse --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/ekmett/lens examples/lens --single-branch --depth=1 --filter=blob:none
-          git clone https://github.com/tek/tsh-test-ghc examples/tsh-test-ghc --single-branch --depth=1 --filter=blob:none
+        uses: tree-sitter/setup-action/cli@v2
 
       - name: Run tests
-        uses: tree-sitter/parser-test-action@v2
+        uses: tree-sitter/parser-test-action@v3
+
+      - name: Set up examples (effects)
+        uses: actions/checkout@v7
         with:
-          test-rust: ${{runner.os == 'Linux'}}
+          repository: joshvera/effects
+          ref: b2693454131dc7c00d2cf45bea69c17b986f0ea5
+          path: examples/effects
+          filter: blob:none
+
+      - name: Set up examples (postgrest)
+        uses: actions/checkout@v7
+        with:
+          repository: PostgRest/postgrest
+          ref: a94cbcc245f0a035c32b6316662384d8f1c5d515
+          path: examples/postgrest
+          filter: blob:none
+
+      - name: Set up examples (ivory)
+        uses: actions/checkout@v7
+        with:
+          repository: GaloisInc/ivory
+          ref: 53a0795b4fbeb0b7da0f6cdaccdde18849a78cd6
+          path: examples/ivory
+          filter: blob:none
+
+      - name: Set up examples (polysemy)
+        uses: actions/checkout@v7
+        with:
+          repository: polysemy-research/polysemy
+          ref: f0e312d203129f50171e686e100c30fb8bf12455
+          path: examples/polysemy
+          filter: blob:none
+
+      - name: Set up examples (semantic)
+        uses: actions/checkout@v7
+        with:
+          repository: github/semantic
+          ref: d1d07eb6228bca1f4e886d649996f27906f61d42
+          path: examples/semantic
+          filter: blob:none
+
+      - name: Set up examples (haskell-language-server)
+        uses: actions/checkout@v7
+        with:
+          repository: haskell/haskell-language-server
+          ref: eeef29e6b888c265aff857da88c04fd4e5751e6b
+          path: examples/haskell-language-server
+          filter: blob:none
+
+      - name: Set up examples (flatparse)
+        uses: actions/checkout@v7
+        with:
+          repository: AndrasKovacs/flatparse
+          ref: 06709418eb073ecb52dff712512ee1bf4b4e14bf
+          path: examples/flatparse
+          filter: blob:none
+
+      - name: Set up examples (lens)
+        uses: actions/checkout@v7
+        with:
+          repository: ekmett/lens
+          ref: 7ee4b39c64dded1ba40c0636fc4cdc6bec6ca306
+          path: examples/lens
+          filter: blob:none
+
+      - name: Set up examples (tsh-test-ghc)
+        uses: actions/checkout@v7
+        with:
+          repository: tek/tsh-test-ghc
+          ref: 713e7e39b890ef18b11b9d1f44ddbc76fe6b031e
+          path: examples/tsh-test-ghc
+          filter: blob:none
 
       - name: Parse examples
-        id: examples
-        uses: tree-sitter/parse-action@v4
+        uses: tree-sitter/parse-action@v5
         with:
-          files: |
-            examples/*.hs
-            !exampels/haskell-language-server/test/functional/Symbol.hs
+          files: |-
+            examples/**/*.hs
+            !examples/haskell-language-server/ghcide-test/data/THUnboxed/THA.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TCompleteCaseInsideIncompleteCase.expected.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TCompleteCaseInsideIncompleteCase.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TIncompleteCaseInsideIncompleteCase.expected.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TIncompleteCaseInsideIncompleteCase.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TOverlappingExistingPatterns.expected.hs
+            !examples/haskell-language-server/plugins/hls-case-split-plugin/test/testdata/TOverlappingExistingPatterns.hs
+            !examples/haskell-language-server/plugins/hls-explicit-fixity-plugin/test/testdata/Hover.hs
+            !examples/haskell-language-server/plugins/hls-explicit-imports-plugin/test/testdata/ExplicitBreakFile.expected.hs
+            !examples/haskell-language-server/plugins/hls-explicit-record-fields-plugin/test/testdata/PositionalConstruction.expected.hs
+            !examples/haskell-language-server/plugins/hls-explicit-record-fields-plugin/test/testdata/PositionalConstruction.hs
+            !examples/haskell-language-server/plugins/hls-hlint-plugin/test/testdata/PatternKeyword.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopMultipleComments.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopMultipleComments.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithCommentsAtTop.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithCommentsAtTop.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithImports.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithImports.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithModuleDecl.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/PragmaNotAtTopWithModuleDecl.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTop.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTop.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTopNoSpace.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTopNoSpace.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTopWithSpaces.expected.hs
+            !examples/haskell-language-server/plugins/hls-refactor-plugin/test/data/import-placement/ShebangNotAtTopWithSpaces.hs
             !examples/lens/tests/properties.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/function-declarations.A.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/function-declarations.B.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/tempate-haskell.A.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/template-haskell.B.hs
-            !examples/semantic/semantic/test/fixtures/haskell/corpus/algebraic-datatype-declarations.A.hs
-            !examples/semantic/semantic/test/fixtures/haskell/corpus/algebraic-datatype-declarations.B.hs
-            !examples/semantic/semantic/test/fixtures/haskell/corpus/newtype-declaration.A.hs
-            !examples/semantic/semantic/test/fixtures/haskell/corpus/newtype-declaration.B.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/type-synonyms.A.hs
             !examples/semantic/semantic/test/fixtures/haskell/corpus/type-synonyms.B.hs
-            !examples/polysemy/src/Polysemy/Law.hs
             !examples/tsh-test-ghc/compiler/GHC/Builtin/PrimOps.hs
-          invalid-files: |
-            !examples/haskell-language-server/test/testdata/FuncTestFail.hs
+
   query:
     name: Validate queries
     runs-on: ubuntu-latest
     steps:
       - name: Set up repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up tree-sitter
-        uses: tree-sitter/setup-action@v2
-        with:
-          install-lib: false
+        uses: tree-sitter/setup-action/cli@v2
 
       - name: Build parser
         run: tree-sitter build
