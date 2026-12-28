@@ -1432,6 +1432,15 @@ static bool is_space_or_tab(int32_t c) {
 }
 
 /**
+ * Advance over a single character, treating `\r\n` as one.
+ */
+static void take_crlf(Env *env) {
+  bool cr = PEEK == '\r';
+  S_ADVANCE;
+  if (cr && PEEK == '\n') S_ADVANCE;
+}
+
+/**
  * Advance until the next newline or EOF, used to consume the body of a cpp directive.
  * Escaped newlines are treated as line continuations, which allow spaces and tabs between backslash and newline.
  */
@@ -1442,9 +1451,9 @@ static void take_line_escaped_newline(Env *env) {
       S_ADVANCE;
       if (is_space_or_tab(PEEK)) {
         while (is_space_or_tab(PEEK)) S_ADVANCE;
-        if (is_newline(PEEK)) S_ADVANCE;
+        if (is_newline(PEEK)) take_crlf(env);
       }
-      else S_ADVANCE;
+      else take_crlf(env);
     }
     else return;
   }
