@@ -289,6 +289,10 @@ $ tree-sitter generate
 
 Two byproducts of this process are written to `src/grammar.json` and `src/node-types.json`.
 
+`src/parser.c` and the headers in `src/tree_sitter/` are not in the repository, only in the release archives.
+Run this command before building the parser or one of the bindings from a checkout.
+Commit the two JSON files if they change.
+
 ## Compiling the parser
 
 The C code is automatically compiled by most of the test tools mentioned below, but you can instruct tree-sitter to do
